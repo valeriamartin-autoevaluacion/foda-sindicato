@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autoevaluación FODA – Liderazgo Sindical</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --primary:   #1836B2;
+    --accent:    #009DE1;
+    --teal:      #06A9A0;
+    --purple:    #A066CB;
+    --bg:        #f5f7fa;
+    --card:      #ffffff;
+    --border:    #dde3ea;
+    --text:      #1c2b3a;
+    --muted:     #637487;
+
+    --c1: #EF5350;
+    --c2: #FF9800;
+    --c3: #B0BEC5;
+    --c4: #06A9A0;
+    --c5: #1836B2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  .header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 24px 22px;
+    text-align: center;
+  }
+  .header h1 { font-size: 1.45rem; font-weight: 700; }
+  .header p  { margin-top: 6px; font-size: .92rem; opacity: .82; }
+  .header-logo {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin: 0 6px;
+    vertical-align: middle;
+  }
+
+  /* INSTRUCCIÓN */
+  .instruccion {
+    background: #EFF6FF;
+    border-left: 4px solid var(--accent);
+    margin: 24px auto;
+    max-width: 760px;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: .93rem;
+    color: var(--primary);
+    line-height: 1.5;
+  }
+  .escala-ref {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .escala-pill {
+    padding: 3px 11px;
+    border-radius: 12px;
+    font-size: .8rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .escala-pill.neutro { color: #455a64; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    max-width: 760px;
+    margin: 0 auto 4px;
+    padding: 0 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .progress-bar-outer { max-width: 760px; margin: 0 auto 20px; padding: 0 16px; }
+  .progress-bar-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-bar-fill  { height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s ease; width: 0%; }
+
+  /* GRUPO */
+  .grupo {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 760px;
+    margin: 0 auto 20px;
+    padding: 22px 24px;
+    display: none;
+  }
+  .grupo.active { display: block; }
+  .grupo-titulo  { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .grupo-numero  { font-size: .78rem; text-transform: uppercase; letter-spacing: .6px; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+  .grupo-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* ITEM */
+  .item { padding: 14px 0; border-bottom: 1px solid #f0f3f7; }
+  .item:last-child { border-bottom: none; }
+  .item-texto { font-size: .93rem; line-height: 1.45; margin-bottom: 12px; color: var(--text); }
+
+  /* Botones escala */
+  .escala-btns { display: flex; gap: 8px; align-items: stretch; }
+  .escala-col  { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .escala-btn  {
+    width: 100%;
+    padding: 10px 4px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+    background: #fff;
+    color: var(--muted);
+    transition: all .15s;
+    text-align: center;
+  }
+  .escala-btn:hover { transform: translateY(-2px); border-color: #aaa; }
+  .escala-btn.sel-1 { border-color: var(--c1); background: var(--c1); color: #fff; }
+  .escala-btn.sel-2 { border-color: var(--c2); background: var(--c2); color: #fff; }
+  .escala-btn.sel-3 { border-color: var(--c3); background: var(--c3); color: #455a64; }
+  .escala-btn.sel-4 { border-color: var(--c4); background: var(--c4); color: #fff; }
+  .escala-btn.sel-5 { border-color: var(--c5); background: var(--c5); color: #fff; }
+  .escala-etiqueta  { font-size: .68rem; color: var(--muted); text-align: center; line-height: 1.2; white-space: pre-line; }
+
+  .escala-sep { display: flex; align-items: flex-start; padding-top: 2px; color: #ccc; font-size: .75rem; flex-shrink: 0; }
+
+  @media (max-width: 480px) {
+    .escala-btn { padding: 9px 2px; font-size: .9rem; }
+    .escala-etiqueta { font-size: .62rem; }
+  }
+
+  /* NAV */
+  .aviso-incompleto {
+    display: none;
+    background: #FFF3E0;
+    border: 1px solid #FFB74D;
+    border-radius: 7px;
+    padding: 10px 14px;
+    font-size: .88rem;
+    color: #BF360C;
+    margin: 0 auto 12px;
+    max-width: 760px;
+  }
+  .nav { max-width: 760px; margin: 0 auto 32px; padding: 0 16px; display: flex; justify-content: space-between; gap: 12px; }
+  .btn { padding: 11px 28px; border-radius: 8px; font-size: .93rem; font-weight: 600; cursor: pointer; border: none; transition: opacity .15s, transform .1s; }
+  .btn:hover  { opacity: .88; transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-back   { background: #fff; border: 2px solid var(--border); color: var(--muted); }
+  .btn-next   { background: var(--primary); color: #fff; }
+  .btn-submit { background: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .4; cursor: default; transform: none; }
+
+  /* ═══ RESULTADOS ═══ */
+  #seccion-resultados { display: none; }
+
+  .resultado-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 28px 24px 22px;
+    text-align: center;
+  }
+  .resultado-header h2 { font-size: 1.35rem; font-weight: 700; }
+  .resultado-header p  { margin-top: 6px; font-size: .9rem; opacity: .8; }
+
+  .resultado-body { max-width: 760px; margin: 24px auto 40px; padding: 0 16px; }
+
+  /* Totalizador */
+  .totalizador { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .total-card  { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+  .total-card .numero { font-size: 2rem; font-weight: 700; }
+  .total-card .etiq   { font-size: .78rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .total-card.verde   .numero { color: var(--teal); }
+  .total-card.naranja .numero { color: #E65100; }
+  .total-card.azul    .numero { color: var(--primary); }
+
+  /* Gráfico */
+  .chart-container { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .chart-title { font-size: .88rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 14px; }
+
+  /* Mini tarjetas */
+  .resumen-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .resumen-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .resumen-card-titulo { font-size: .84rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; line-height: 1.3; }
+  .resumen-prom { font-size: 1.6rem; font-weight: 700; margin-bottom: 3px; }
+  .resumen-badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: .75rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+  .badge-fortaleza { background: var(--teal); }
+  .badge-mejora    { background: #E65100; }
+  .badge-neutro    { background: var(--muted); }
+
+  .mini-barra-items { display: flex; flex-direction: column; gap: 3px; }
+  .mini-barra-row   { display: flex; align-items: center; gap: 6px; font-size: .76rem; }
+  .mini-barra-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .mini-barra-fill  { height: 100%; border-radius: 4px; }
+  .mini-barra-val   { font-size: .76rem; font-weight: 700; min-width: 14px; color: var(--text); }
+
+  /* Detalle */
+  .lista-detalle { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 540px) { .lista-detalle { grid-template-columns: 1fr; } }
+
+  .lista-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .lista-card-titulo { font-size: .88rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .lista-card-titulo.verde   { color: var(--teal); }
+  .lista-card-titulo.naranja { color: #E65100; }
+  .lista-card ul { list-style: none; }
+  .lista-card li {
+    font-size: .82rem; padding: 5px 0;
+    border-bottom: 1px solid #f0f3f7;
+    color: var(--text); line-height: 1.35;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  }
+  .lista-card li:last-child { border-bottom: none; }
+  .li-texto { flex: 1; }
+  .li-texto span.grp { color: var(--muted); font-size: .72rem; display: block; margin-top: 1px; }
+  .puntaje-badge { font-size: .78rem; font-weight: 700; padding: 1px 7px; border-radius: 8px; color: #fff; flex-shrink: 0; align-self: flex-start; margin-top: 1px; }
+
+  .btn-imprimir { display: block; margin: 0 auto 8px; background: var(--primary); color: #fff; padding: 12px 32px; border-radius: 8px; font-size: .95rem; font-weight: 600; cursor: pointer; border: none; }
+  .btn-imprimir:hover { opacity: .88; }
+  .nota-anonimato { text-align: center; font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+  @media print {
+    .nav, .btn-imprimir, .instruccion, .aviso-incompleto,
+    .progress-wrap, .progress-bar-outer, #seccion-form { display: none !important; }
+    #seccion-resultados { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ FORMULARIO ═══════════════════════════════════════════════════ -->
+<div id="seccion-form">
+
+  <div class="header">
+    <h1>Mi FODA como Administrador/a</h1>
+    <p>Autoevaluación de habilidades de liderazgo · Sindicato de Seguros de la República Argentina</p>
+  </div>
+
+  <div class="instruccion">
+    📋 <strong>Cómo completar:</strong> Calificá del <strong>1 al 5</strong> cuán desarrollada tenés cada competencia.
+    <div class="escala-ref">
+      <span class="escala-pill" style="background:var(--c1)">1 – Muy bajo</span>
+      <span class="escala-pill" style="background:var(--c2)">2 – Bajo</span>
+      <span class="escala-pill neutro" style="background:var(--c3)">3 – Medio</span>
+      <span class="escala-pill" style="background:var(--c4)">4 – Alto</span>
+      <span class="escala-pill" style="background:var(--c5)">5 – Muy alto</span>
+    </div>
+    <div style="margin-top:8px; font-size:.85rem;">
+      🔧 Puntaje <strong>1 o 2</strong> → Área de Mejora &nbsp;|&nbsp;
+      ⭐ Puntaje <strong>4 o 5</strong> → Fortaleza &nbsp;|&nbsp;
+      <span style="color:var(--muted)">3 → Zona de desarrollo</span>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <span id="label-grupo">Grupo 1 de 5</span>
+    <span id="label-pct">0%</span>
+  </div>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  </div>
+
+  <!-- GRUPO 1 -->
+  <div class="grupo active" id="grupo-0">
+    <div class="grupo-numero">Grupo 1 de 5</div>
+    <div class="grupo-titulo">Capacidad de Representación Política y Sindical</div>
+    <hr class="grupo-divider">
+    <div class="item" data-grupo="0" data-idx="0">
+      <div class="item-texto">Comprendo mi rol sindical y social dentro de la organización y me involucro activamente en las iniciativas que propone el sindicato alineándome con sus valores.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="0" data-idx="1">
+      <div class="item-texto">Pongo foco y prioridad en la cercanía y accesibilidad con los afiliados.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="0" data-idx="2">
+      <div class="item-texto">Tengo presente al afiliado y mi rol sindical y social al momento de decidir y hacer propuestas.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="0" data-idx="3">
+      <div class="item-texto">Transmito con claridad la política de la organización a mi equipo, promoviendo la consciencia sindical y social.</div>
+      <div class="escala-btns"></div>
+    </div>
+  </div>
+
+  <!-- GRUPO 2 -->
+  <div class="grupo" id="grupo-1">
+    <div class="grupo-numero">Grupo 2 de 5</div>
+    <div class="grupo-titulo">Conducción de Equipos de Trabajo Diversos</div>
+    <hr class="grupo-divider">
+    <div class="item" data-grupo="1" data-idx="0">
+      <div class="item-texto">Promuevo un clima laboral de colaboración y de respeto en línea con los valores sindicales, considerando diferentes trayectorias y modalidades de contratación.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="1" data-idx="1">
+      <div class="item-texto">Conozco las motivaciones y capacidades de mis colaboradores y gestiono el equipo considerándolas.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="1" data-idx="2">
+      <div class="item-texto">Brindo la información y acompañamiento necesarios para el cumplimiento de normas.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="1" data-idx="3">
+      <div class="item-texto">Doy soporte al equipo en sus tareas, delegando efectivamente y promoviendo su autonomía.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="1" data-idx="4">
+      <div class="item-texto">Doy feedback frecuente a mi equipo tanto de manera formal como informal.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="1" data-idx="5">
+      <div class="item-texto">Ocupo mi rol de líder con firmeza y cercanía a la vez.</div>
+      <div class="escala-btns"></div>
+    </div>
+  </div>
+
+  <!-- GRUPO 3 -->
+  <div class="grupo" id="grupo-2">
+    <div class="grupo-numero">Grupo 3 de 5</div>
+    <div class="grupo-titulo">Capacidad de Organización y Resolución de Problemas</div>
+    <hr class="grupo-divider">
+    <div class="item" data-grupo="2" data-idx="0">
+      <div class="item-texto">Cumplo los procesos del Sindicato que aseguran la calidad de mi gestión y la de mi equipo.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="2" data-idx="1">
+      <div class="item-texto">Tengo una actitud proactiva para anticipar contingencias operativas y resolver imprevistos (ocupación, conflictos, emergencias, fallas técnicas).</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="2" data-idx="2">
+      <div class="item-texto">Tomo decisiones prácticas en contextos de presión y alta demanda y me hago responsable de sus consecuencias.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="2" data-idx="3">
+      <div class="item-texto">Transmito con claridad objetivos y prioridades de la organización.</div>
+      <div class="escala-btns"></div>
+    </div>
+  </div>
+
+  <!-- GRUPO 4 -->
+  <div class="grupo" id="grupo-3">
+    <div class="grupo-numero">Grupo 4 de 5</div>
+    <div class="grupo-titulo">Comunicación Efectiva</div>
+    <hr class="grupo-divider">
+    <div class="item" data-grupo="3" data-idx="0">
+      <div class="item-texto">Soy asertivo/a al dar mi opinión (claro y respetuoso) y me baso en datos.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="3" data-idx="1">
+      <div class="item-texto">Genero acuerdos efectivos y negocio condiciones para facilitar la articulación entre la gestión de los establecimientos y la estructura sindical.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="3" data-idx="2">
+      <div class="item-texto">Mantengo comunicación fluida con áreas centrales (RRHH, Organización y Administración) y autoridades.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="3" data-idx="3">
+      <div class="item-texto">Genero cercanía con mis colaboradores promoviendo conversaciones difíciles.</div>
+      <div class="escala-btns"></div>
+    </div>
+  </div>
+
+  <!-- GRUPO 5 -->
+  <div class="grupo" id="grupo-4">
+    <div class="grupo-numero">Grupo 5 de 5</div>
+    <div class="grupo-titulo">Inteligencia Emocional</div>
+    <hr class="grupo-divider">
+    <div class="item" data-grupo="4" data-idx="0">
+      <div class="item-texto">Reconozco y gestiono mis emociones de manera efectiva.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="4" data-idx="1">
+      <div class="item-texto">Cuido mi bienestar y equilibrio.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="4" data-idx="2">
+      <div class="item-texto">En situaciones de presión, conflicto o desacuerdo mantengo una actitud profesional en el vínculo con superiores y con mi equipo, favoreciendo el intercambio constructivo.</div>
+      <div class="escala-btns"></div>
+    </div>
+    <div class="item" data-grupo="4" data-idx="3">
+      <div class="item-texto">Empatizo con mis colaboradores considerando la dimensión emocional.</div>
+      <div class="escala-btns"></div>
+    </div>
+  </div>
+
+  <div class="aviso-incompleto" id="aviso-incompleto">
+    ⚠️ Por favor calificá todas las competencias de este grupo antes de continuar.
+  </div>
+
+  <div class="nav">
+    <button class="btn btn-back"   id="btn-back"   onclick="navegar(-1)" disabled>← Anterior</button>
+    <button class="btn btn-next"   id="btn-next"   onclick="navegar(1)">Siguiente →</button>
+    <button class="btn btn-submit" id="btn-submit" onclick="mostrarResultados()" style="display:none">Ver mis resultados ✓</button>
+  </div>
+
+</div>
+
+<!-- ═══ RESULTADOS ═══════════════════════════════════════════════════ -->
+<div id="seccion-resultados">
+
+  <div class="resultado-header">
+    <h2>Mis Resultados – FODA de Liderazgo</h2>
+    <p>Autoevaluación · Sindicato de Seguros de la República Argentina</p>
+  </div>
+
+  <div class="resultado-body">
+
+    <div class="totalizador">
+      <div class="total-card verde">
+        <div class="numero" id="total-fortalezas">—</div>
+        <div class="etiq">⭐ Fortalezas<br>(puntaje 4–5)</div>
+      </div>
+      <div class="total-card naranja">
+        <div class="numero" id="total-mejoras">—</div>
+        <div class="etiq">🔧 Áreas de Mejora<br>(puntaje 1–2)</div>
+      </div>
+      <div class="total-card azul">
+        <div class="numero" id="total-prom">—</div>
+        <div class="etiq">Promedio general<br>(escala 1–5)</div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title">Promedio por grupo de competencias</div>
+      <canvas id="graficoProm" height="220"></canvas>
+    </div>
+
+    <div class="resumen-grupos" id="resumen-grupos"></div>
+
+    <div class="lista-detalle">
+      <div class="lista-card">
+        <div class="lista-card-titulo verde">⭐ Mis Fortalezas</div>
+        <ul id="lista-fortalezas"></ul>
+      </div>
+      <div class="lista-card">
+        <div class="lista-card-titulo naranja">🔧 Mis Áreas de Mejora</div>
+        <ul id="lista-mejoras"></ul>
+      </div>
+    </div>
+
+    <button class="btn-imprimir" onclick="window.print()">🖨️ Guardar / Imprimir mi resultado</button>
+    <p class="nota-anonimato">Esta autoevaluación es anónima. El resultado es solo tuyo y no se envía a ningún lado.</p>
+
+  </div>
+</div>
+
+<script>
+const GRUPOS = [
+  { nombre: "Representación Política y Sindical" },
+  { nombre: "Conducción de Equipos" },
+  { nombre: "Organización y Resolución de Problemas" },
+  { nombre: "Comunicación Efectiva" },
+  { nombre: "Inteligencia Emocional" }
+];
+
+const COLORES = ['#EF5350','#FF9800','#B0BEC5','#06A9A0','#1836B2'];
+const ETIQUETAS = ['1\nMuy bajo','2\nBajo','3\nMedio','4\nAlto','5\nMuy alto'];
+
+const respuestas = GRUPOS.map(() => []);
+let grupoActual = 0;
+
+// ── Render botones ────────────────────────────
+function renderBotones() {
+  document.querySelectorAll('.escala-btns').forEach(wrap => {
+    const item = wrap.closest('.item');
+    const g    = parseInt(item.dataset.grupo);
+    const idx  = parseInt(item.dataset.idx);
+    for (let v = 1; v <= 5; v++) {
+      const col = document.createElement('div');
+      col.className = 'escala-col';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'escala-btn';
+      btn.textContent = v;
+      btn.dataset.v = v;
+      btn.addEventListener('click', () => elegir(g, idx, v));
+      const lbl = document.createElement('div');
+      lbl.className = 'escala-etiqueta';
+      lbl.textContent = ETIQUETAS[v-1];
+      col.appendChild(btn);
+      col.appendChild(lbl);
+      wrap.appendChild(col);
+      if (v === 3) {
+        const sep = document.createElement('div');
+        sep.className = 'escala-sep';
+        sep.textContent = '|';
+        wrap.appendChild(sep);
+      }
+    }
+  });
+}
+
+function elegir(g, idx, v) {
+  respuestas[g][idx] = v;
+  const item = document.querySelector(`[data-grupo="${g}"][data-idx="${idx}"]`);
+  item.querySelectorAll('.escala-btn').forEach(btn => {
+    btn.className = 'escala-btn';
+    if (parseInt(btn.dataset.v) === v) btn.classList.add(`sel-${v}`);
+  });
+  document.getElementById('aviso-incompleto').style.display = 'none';
+  actualizarProgreso();
+}
+
+// ── Navegación ───────────────────────────────
+function grupoCompleto(g) {
+  const n = document.querySelectorAll(`[data-grupo="${g}"]`).length;
+  return respuestas[g].filter(r => r != null).length === n;
+}
+
+function navegar(dir) {
+  if (dir === 1 && !grupoCompleto(grupoActual)) {
+    document.getElementById('aviso-incompleto').style.display = 'block';
+    document.getElementById(`grupo-${grupoActual}`).scrollIntoView({ behavior:'smooth' });
+    return;
+  }
+  document.getElementById(`grupo-${grupoActual}`).classList.remove('active');
+  grupoActual += dir;
+  document.getElementById(`grupo-${grupoActual}`).classList.add('active');
+  document.getElementById(`grupo-${grupoActual}`).scrollIntoView({ behavior:'smooth' });
+  actualizarUI();
+}
+
+function actualizarUI() {
+  const esUlt = grupoActual === GRUPOS.length - 1;
+  document.getElementById('btn-back').disabled = grupoActual === 0;
+  document.getElementById('btn-next').style.display   = esUlt ? 'none' : 'inline-block';
+  document.getElementById('btn-submit').style.display = esUlt ? 'inline-block' : 'none';
+  document.getElementById('label-grupo').textContent  = `Grupo ${grupoActual+1} de ${GRUPOS.length}`;
+  actualizarProgreso();
+}
+
+function actualizarProgreso() {
+  let resp = 0, tot = 0;
+  GRUPOS.forEach((_, g) => {
+    tot  += document.querySelectorAll(`[data-grupo="${g}"]`).length;
+    resp += respuestas[g].filter(r => r != null).length;
+  });
+  const pct = tot ? Math.round(resp/tot*100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('label-pct').textContent = pct + '%';
+}
+
+// ── Resultados ───────────────────────────────
+function mostrarResultados() {
+  if (!grupoCompleto(grupoActual)) {
+    document.getElementById('aviso-incompleto').style.display = 'block';
+    return;
+  }
+  document.getElementById('seccion-form').style.display = 'none';
+  document.getElementById('seccion-resultados').style.display = 'block';
+  window.scrollTo(0,0);
+
+  const porGrupo = GRUPOS.map((g, gi) => {
+    const vals = respuestas[gi].filter(r => r != null);
+    const prom = vals.reduce((a,b)=>a+b,0) / vals.length;
+    return {
+      nombre: g.nombre,
+      prom,
+      fort:  vals.filter(v => v >= 4).length,
+      mej:   vals.filter(v => v <= 2).length,
+      vals,
+      total: vals.length
+    };
+  });
+
+  // Totalizador
+  const allVals = respuestas.flat().filter(r => r != null);
+  const promGen = allVals.reduce((a,b)=>a+b,0) / allVals.length;
+  document.getElementById('total-fortalezas').textContent = allVals.filter(v=>v>=4).length;
+  document.getElementById('total-mejoras').textContent    = allVals.filter(v=>v<=2).length;
+  document.getElementById('total-prom').textContent       = promGen.toFixed(1);
+
+  // Gráfico
+  const ctx = document.getElementById('graficoProm').getContext('2d');
+  const barColors = porGrupo.map(g =>
+    g.prom >= 4 ? '#06A9A0' : g.prom >= 3 ? '#B0BEC5' : '#FF9800'
+  );
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: porGrupo.map(g => g.nombre),
+      datasets: [{
+        label: 'Promedio',
+        data: porGrupo.map(g => parseFloat(g.prom.toFixed(2))),
+        backgroundColor: barColors,
+        borderRadius: 5,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => ` Promedio: ${ctx.raw.toFixed(1)} / 5` }
+        }
+      },
+      scales: {
+        x: {
+          min: 0, max: 5,
+          ticks: { stepSize: 1, font: { size: 11 } },
+          grid: { color: '#f0f3f7' }
+        },
+        y: {
+          ticks: { font: { size: 11 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+
+  // Mini tarjetas
+  const resEl = document.getElementById('resumen-grupos');
+  resEl.innerHTML = '';
+  porGrupo.forEach(g => {
+    const clr    = g.prom >= 4 ? '#06A9A0' : g.prom >= 3 ? '#637487' : '#E65100';
+    const badge  = g.prom >= 4 ? '<span class="resumen-badge badge-fortaleza">⭐ Fortaleza</span>'
+                 : g.prom >= 3 ? '<span class="resumen-badge badge-neutro">➡ En desarrollo</span>'
+                 :               '<span class="resumen-badge badge-mejora">🔧 Área de Mejora</span>';
+    const rows = g.vals.map(v => `
+      <div class="mini-barra-row">
+        <div class="mini-barra-track"><div class="mini-barra-fill" style="width:${v/5*100}%;background:${COLORES[v-1]}"></div></div>
+        <span class="mini-barra-val">${v}</span>
+      </div>`).join('');
+    resEl.innerHTML += `
+      <div class="resumen-card">
+        <div class="resumen-card-titulo">${g.nombre}</div>
+        <div class="resumen-prom" style="color:${clr}">${g.prom.toFixed(1)}</div>
+        ${badge}
+        <div class="mini-barra-items">${rows}</div>
+      </div>`;
+  });
+
+  // Listas (solo 1-2 y 4-5)
+  const liF = document.getElementById('lista-fortalezas');
+  const liM = document.getElementById('lista-mejoras');
+  liF.innerHTML = '';
+  liM.innerHTML = '';
+
+  document.querySelectorAll('.item').forEach(item => {
+    const g   = parseInt(item.dataset.grupo);
+    const idx = parseInt(item.dataset.idx);
+    const v   = respuestas[g][idx];
+    if (v == null || v === 3) return;   // 3 no se muestra en ninguna lista
+    const txt = item.querySelector('.item-texto').textContent;
+    const grp = GRUPOS[g].nombre;
+    const col = COLORES[v-1];
+    const li  = `<li>
+      <div class="li-texto">${txt}<span class="grp">${grp}</span></div>
+      <span class="puntaje-badge" style="background:${col}">${v}</span>
+    </li>`;
+    if (v >= 4) liF.innerHTML += li;
+    else        liM.innerHTML += li;
+  });
+
+  if (!liF.innerHTML) liF.innerHTML = '<li style="color:var(--muted)">—</li>';
+  if (!liM.innerHTML) liM.innerHTML = '<li style="color:var(--muted)">—</li>';
+}
+
+renderBotones();
+actualizarUI();
+</script>
+</body>
+</html>
